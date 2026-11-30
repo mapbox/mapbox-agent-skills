@@ -34,7 +34,7 @@ Read it before step 1.
 3. **Never print secrets.** This covers every secret and credential, not only Mapbox tokens: access tokens, API keys, passwords, signing and provisioning settings, download credentials, authorization headers and keys inside URLs. Record where each is set (file, key name, and for a Mapbox token its type `pk.`, `sk.` or other) and never the value. A literal passed to a call that is or looks like a secret is written as `<redacted>` with its kind, for example `<redacted: Mapbox public token>`. When in doubt, redact.
 4. **Mark what you can't resolve.** A parameter that comes from a variable, remote config, a server, a build setting or another target is `dynamic`, with the place it comes from. Never guess a value.
 5. **Declared and resolved versions.** The requirement in the project or manifest (`from:`, `exact:`, a range, a branch or revision, a Podfile constraint) and the version actually resolved can differ. Report both. Resolved versions come from `Package.resolved`, `Podfile.lock` or `Cartfile.resolved`. Name the file used. If there is no lockfile, report declared requirements only and say so.
-6. **No judgment.** Don't call anything wrong or slow, and don't recommend changes. The `deprecated`, `experimental`, `spi` and `internal` flags are allowed as facts (step 4). Fixes and recommendations belong to other skills.
+6. **No judgment.** Don't call anything wrong or slow, and don't recommend changes. The `deprecated`, `experimental`, `spi` and `internal` flags are allowed as facts (step 4). Fixes and recommendations belong to other skills. Naming a next step at the end of the summary is allowed (step 7).
 7. **Count honestly.** Report call sites (each call), not files. State what was searched and what was skipped (`Pods/`, `DerivedData/`, `.build/`, generated code, tests unless asked).
 8. **Mapbox usage only, no source excerpts.** Quote no app code beyond the Mapbox call expression itself. Don't describe what the app's own logic does, how it decides things, or code that doesn't touch Mapbox. When a value comes from app code or a result goes into it, name the type or function and stop there.
 
@@ -49,6 +49,7 @@ Find the Xcode projects, workspaces and local Swift packages, then the targets: 
 From the project files, package manifests and lockfiles:
 
 - Every Mapbox package or pod: declared requirement, resolved version, the target that links it, and the products used. Mapbox packages include `mapbox-maps-ios` (`MapboxMaps`), `mapbox-navigation-ios` (`MapboxNavigationCore`, `MapboxNavigationUIKit`, `MapboxDirections` in v3; `MapboxCoreNavigation`, `MapboxNavigation` in v2), `mapbox-directions-swift`, `mapbox-search-ios`, `mapbox-common-ios`, `mapbox-core-maps-ios`, `mapbox-navigation-native-ios` and `turf-swift`. Look in `project.pbxproj` (`XCRemoteSwiftPackageReference` requirements and the products each target links), `Package.swift`, `Package.resolved` (in the workspace or `.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/`), `Podfile` and `Podfile.lock`, `Cartfile` and `Cartfile.resolved`, and vendored `.xcframework` binaries.
+- If any Mapbox dependency comes from CocoaPods, record it as usual, and add this fact to its Notes: CocoaPods trunk became read-only on December 2, 2026. It accepts no new podspecs, so later Mapbox SDK releases aren't published there. Versions already published still install. Write it as a fact in the report, not a warning. In the summary, name the move to Swift Package Manager as a possible next step (step 7).
 - Where download credentials or tokens are configured (for example a Podfile or build script that references `.netrc`), by location only
 - Toolchain: Swift tools version, `SWIFT_VERSION`, deployment targets per target, and the Xcode version when the project records it
 - Other libraries that wrap or depend on Mapbox (CarPlay helpers, third-party wrappers)
@@ -99,4 +100,4 @@ In chat, show only the summary:
 
 The report contains file paths, type names and style identifiers from the app. It belongs to the developer. Say so, and that they should review it before sharing it with anyone, including Mapbox.
 
-Offer the next step by name (a migration or audit skill), and don't start it.
+Offer the next step by name (a migration or audit skill, or the move from CocoaPods to Swift Package Manager when the app uses Mapbox pods), and don't start it.

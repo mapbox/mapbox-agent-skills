@@ -191,6 +191,7 @@
     "carplay",
     "lockfiles",
     "plists",
+    "podspecs",
     "swiftinterface",
     "swiftpm",
     "xcframework",

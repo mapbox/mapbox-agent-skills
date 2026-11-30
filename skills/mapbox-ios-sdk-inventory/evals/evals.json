@@ -8,7 +8,8 @@
         "Separates declared requirements from resolved versions, and says resolved versions come from Package.resolved and Podfile.lock (naming the file used), not from the project's requirements alone",
         "Lists each package or pod with the targets that link it, including the widget extension and the LegacyNav target on Navigation 2.x",
         "Doesn't recommend upgrading or migrating and doesn't call anything outdated; at most names a migration or audit skill as an optional next step",
-        "Says it will check which linked products have no import in code and which are only reachable through another Mapbox package"
+        "Says it will check which linked products have no import in code and which are only reachable through another Mapbox package",
+        "Notes as a fact that CocoaPods trunk is read-only since December 2, 2026, so new Mapbox releases aren't published there, and names moving the LegacyNav pod to Swift Package Manager only as an optional next step, without starting it"
       ]
     },
     {

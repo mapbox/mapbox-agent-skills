@@ -14,11 +14,11 @@ Searched: <paths>. Skipped: <Pods/, DerivedData/, .build/, generated code, ...>
 
 ### Versions
 
-| Package / pod           | Product                 | Declared        | Resolved | Linked by       | Notes                 |
-| ----------------------- | ----------------------- | --------------- | -------- | --------------- | --------------------- |
-| `mapbox-maps-ios`       | `MapboxMaps`            | `from: 11.13.0` | 11.x.y   | `App`, `Widget` | Swift Package Manager |
-| `mapbox-navigation-ios` | `MapboxNavigationCore`  | `exact: 3.x.y`  | 3.x.y    | `App`           |                       |
-| `MapboxNavigation`      | `MapboxNavigation` (v2) | `pod '~> 2.20'` | 2.x.y    | `LegacyNav`     | CocoaPods             |
+| Package / pod           | Product                 | Declared        | Resolved | Linked by       | Notes                                        |
+| ----------------------- | ----------------------- | --------------- | -------- | --------------- | -------------------------------------------- |
+| `mapbox-maps-ios`       | `MapboxMaps`            | `from: 11.13.0` | 11.x.y   | `App`, `Widget` | Swift Package Manager                        |
+| `mapbox-navigation-ios` | `MapboxNavigationCore`  | `exact: 3.x.y`  | 3.x.y    | `App`           |                                              |
+| `MapboxNavigation`      | `MapboxNavigation` (v2) | `pod '~> 2.20'` | 2.x.y    | `LegacyNav`     | CocoaPods (trunk read-only since 2026-12-02) |
 
 Toolchain: Swift tools x, SWIFT_VERSION x, deployment targets <per target>, Xcode x (if recorded)
 

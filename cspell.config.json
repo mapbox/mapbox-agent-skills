@@ -187,7 +187,14 @@
     "roadname",
     "scalebar",
     "voicefeedback",
-    "drawables"
+    "drawables",
+    "carplay",
+    "lockfiles",
+    "plists",
+    "swiftinterface",
+    "swiftpm",
+    "xcframework",
+    "xcshareddata"
   ],
   "ignorePaths": ["node_modules", "package-lock.json", ".git"]
 }

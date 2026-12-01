@@ -110,7 +110,7 @@ Keep it to one screen. A PM should be able to read it without opening the code.
 
 ### Next steps
 
-- Run a Maps SDK v11 best-practices audit on the migrated app
+- Run a Maps SDK v11 best-practices audit on the migrated app (`mapbox-ios-maps-audit` or `mapbox-android-maps-audit`)
 - <optional, opt-in> Evaluate Mapbox Standard as a separate project
 - <Android, View-based maps> Move to Jetpack Compose as a separate project: `MapboxMap` composable for the map, Google's XML-to-Compose skill for the rest of the screen
 ```

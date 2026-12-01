@@ -132,7 +132,7 @@ Write the migration summary from `references/migration-workflow.md`:
 - Behavior decisions taken
 - `[VERIFY WITH MAPBOX]` items
 - **Pre-existing issues outside the migration's scope.** Patterns that were already in the app and work in v11 but are known to be costly or fragile: style reloads to switch modes, whole-source rewrites to show a selection, camera moves on every location update, dropped observer tokens, map calls off the main thread, and similar. List them, don't fix them.
-- Recommended next step: an audit of the app's Maps SDK integration against v11 best practices. If an audit or best-practices skill is installed (for example `mapbox-ios-patterns`), point the developer to it.
+- Recommended next step: an audit of the app's Maps SDK integration against v11 best practices with `mapbox-ios-maps-audit`. If it isn't installed, point the developer to it, or to `mapbox-ios-patterns`.
 
 The summary should be short enough for a PM to read: areas, effort spent, blockers, decisions.
 

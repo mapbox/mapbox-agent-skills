@@ -14,11 +14,12 @@ Searched: <paths>. Skipped: <Pods/, DerivedData/, .build/, generated code, ...>
 
 ### Versions
 
-| Package / pod           | Product                 | Declared        | Resolved | Linked by       | Notes                                        |
-| ----------------------- | ----------------------- | --------------- | -------- | --------------- | -------------------------------------------- |
-| `mapbox-maps-ios`       | `MapboxMaps`            | `from: 11.13.0` | 11.x.y   | `App`, `Widget` | Swift Package Manager                        |
-| `mapbox-navigation-ios` | `MapboxNavigationCore`  | `exact: 3.x.y`  | 3.x.y    | `App`           |                                              |
-| `MapboxNavigation`      | `MapboxNavigation` (v2) | `pod '~> 2.20'` | 2.x.y    | `LegacyNav`     | CocoaPods (trunk read-only since 2026-12-02) |
+| Package / pod           | Product                     | Declared        | Resolved | Linked by       | Notes                                        |
+| ----------------------- | --------------------------- | --------------- | -------- | --------------- | -------------------------------------------- |
+| `mapbox-maps-ios`       | `MapboxMaps`                | `from: 11.13.0` | 11.x.y   | `App`, `Widget` | Swift Package Manager                        |
+| `mapbox-navigation-ios` | `MapboxNavigationCore`      | `exact: 3.x.y`  | 3.x.y    | `App`           |                                              |
+| `MapboxNavigation`      | `MapboxNavigation` (v2)     | `pod '~> 2.20'` | 2.x.y    | `LegacyNav`     | CocoaPods (trunk read-only since 2026-12-02) |
+| `mapbox-navigation-ios` | `MapboxCoreNavigation` (v2) | `~> 2.17`       | 2.x.y    | `TripKit`       | Carthage (`Cartfile.resolved`)               |
 
 Toolchain: Swift tools x, SWIFT_VERSION x, deployment targets <per target>, Xcode x (if recorded)
 
@@ -71,6 +72,8 @@ A secret literal has the value `<redacted: kind>`. `Kind`: `literal`, `constant`
 - **CarPlay:** `CarPlayManager` setup, delegate methods implemented, templates used
 - **Offline:** `TileStore` and `OfflineManager` options, tile regions, style packs, download and eviction settings
 - **Other APIs:** direct HTTP calls to Mapbox endpoints (URL path, query parameters, which token type)
+- **Text-to-speech:** voice settings, how speech events and speech synthesizers are managed and observed, custom synthesizers built on the SDK (`SpeechSynthesizing`), language and locale settings
+- **Electronic Horizon and ADAS (v3):** `ElectronicHorizonConfig`, `RoadGraph.Edge.ADASAttributes`, road graph and road object usage, including custom and OpenLR objects, and observing Electronic Horizon events (`EHorizonEvent`, `EHorizonStatus`)
 
 ## Non-code configuration
 

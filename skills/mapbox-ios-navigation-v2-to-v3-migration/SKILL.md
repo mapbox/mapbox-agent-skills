@@ -202,7 +202,7 @@ Write the migration summary from `references/migration-workflow.md`:
 - Telemetry map: each hook, its v3 source, and any data lost
 - `[VERIFY WITH MAPBOX]` items
 - Pre-existing issues outside the migration's scope (patterns that work in v3 but are known to be costly or fragile). List them, don't fix them.
-- Recommended next step: audit the app's Navigation and Maps SDK integration against v3 and v11 best practices
+- Recommended next step: audit the app's Navigation and Maps SDK integration against v3 and v11 best practices with `mapbox-ios-maps-audit` and, if installed, `mapbox-ios-navigation-audit`
 
 The summary should be short enough for a PM to read: areas, effort, blockers, decisions, telemetry gaps.
 

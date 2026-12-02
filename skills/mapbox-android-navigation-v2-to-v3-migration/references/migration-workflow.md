@@ -146,6 +146,6 @@ Only when the migration ran without the developer (SKILL.md rule 8): each decisi
 
 ### Next steps
 
-- Audit the migrated app's Navigation and Maps integration against v3 and v11 best practices
+- Audit the migrated app's Navigation and Maps integration against v3 and v11 best practices (the platform's Navigation and Maps audit skills, for example `mapbox-android-navigation-audit` and `mapbox-android-maps-audit`)
 - <Android, View-based UI> Move to Jetpack Compose as a separate project
 ```

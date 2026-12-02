@@ -506,6 +506,29 @@ Reports the declared and resolved version of every Mapbox dependency, the module
 
 ---
 
+### 📋 mapbox-ios-sdk-inventory
+
+**Read-only inventory of what an iOS app uses from the Mapbox SDKs today.**
+
+Reports the declared and resolved version of every Mapbox package (Swift Package Manager, CocoaPods, Carthage), the targets that link them, every Mapbox type, method, initializer and constant the code calls with file and line, the parameters passed, and the non-code configuration. It describes and doesn't recommend. The full report goes to files, with a JSON record so two runs can be compared.
+
+**Use when:**
+
+- Answering "what do we use from Mapbox?"
+- Comparing two runs, for example before and after a migration
+- Checking exactly which options the app passes, such as route request parameters
+
+**Key topics:**
+
+- Declared and resolved package versions, per target and extension
+- Call sites by API area, with lifecycle context and SPI imports
+- Parameter values marked literal, constant, dynamic or SDK default
+- Style, Info.plist, storyboard, offline and token locations (never token values)
+
+[View skill →](./skills/mapbox-ios-sdk-inventory/SKILL.md)
+
+---
+
 ### 🔄 mapbox-android-compose-migration
 
 **Move Android Mapbox map and navigation screens from the View system to Jetpack Compose.**

@@ -22,7 +22,7 @@ Read it before step 1.
 
 **Not covered:**
 
-- iOS, Flutter, React Native and web apps
+- iOS (use `mapbox-ios-sdk-inventory`), Flutter, React Native and web apps
 - Judging usage (deprecated or inefficient APIs, antipatterns). If an audit skill is installed (`mapbox-android-maps-audit`, `mapbox-android-navigation-audit`), use it for an app already on Maps v11 / Navigation v3.
 - Planning a migration, estimating its effort, or doing it. Use `mapbox-android-maps-v10-to-v11-migration` or `mapbox-android-navigation-v2-to-v3-migration`, and give them this inventory.
 - Token security review (use `mapbox-token-security`), billing or pricing analysis

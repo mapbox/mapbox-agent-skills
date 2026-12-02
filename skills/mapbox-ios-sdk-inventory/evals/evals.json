@@ -1,0 +1,76 @@
+{
+  "skill_name": "mapbox-ios-sdk-inventory",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Which Mapbox SDK versions and packages does our iOS app use? The Xcode project adds mapbox-maps-ios with the requirement 'Up to Next Major Version' from 11.13.0 and mapbox-navigation-ios exact 3.18.0, both linked to the App target. Our widget extension links only MapboxMaps. We also have an old LegacyNav framework target that uses CocoaPods with pod 'MapboxNavigation', '~> 2.20'.",
+      "expectations": [
+        "Separates declared requirements from resolved versions, and says resolved versions come from Package.resolved and Podfile.lock (naming the file used), not from the project's requirements alone",
+        "Lists each package or pod with the targets that link it, including the widget extension and the LegacyNav target on Navigation 2.x",
+        "Doesn't recommend upgrading or migrating and doesn't call anything outdated; at most names a migration or audit skill as an optional next step",
+        "Says it will check which linked products have no import in code and which are only reachable through another Mapbox package",
+        "Notes as a fact that CocoaPods trunk is read-only since December 2, 2026, so new Mapbox releases aren't published there, and names moving the LegacyNav pod to Swift Package Manager only as an optional next step, without starting it"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We want to know exactly what we send in Directions requests from our iOS Navigation SDK v3 app. The code is `let options = NavigationRouteOptions(coordinates: coords)`, then `options.includesAlternativeRoutes = false` and `options.roadClassesToAvoid = avoid`, where avoid comes from a RemoteConfig value, and then `mapboxNavigation.routingProvider().calculateRoutes(options: options)`. The result goes to `TripPlanner.handle(_:)`. List what the inventory would record.",
+      "expectations": [
+        "Records includesAlternativeRoutes as false with kind literal, and each option as its own entry tied to the call site",
+        "Marks coordinates and roadClassesToAvoid as dynamic and names where roadClassesToAvoid comes from (RemoteConfig), instead of inventing values",
+        "Says the NavigationRouteOptions initializer sets values the app code doesn't show, and that they are listed only from the SDK sources of the resolved version (marked sdk-default) or reported as unresolved, not filled in from memory",
+        "Records routingProvider().calculateRoutes(options:) as the provider call and names TripPlanner.handle(_:) as the receiver, without describing what the app does with the result"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Run the Mapbox usage inventory on our iOS app. Our access token is in Info.plist under MBXAccessToken as pk.EXAMPLE_PUBLIC_TOKEN_VALUE, and our Podfile reads a secret download token sk.EXAMPLE_SECRET_TOKEN_VALUE from ~/.netrc.",
+      "expectations": [
+        "Says tokens are recorded by location (file and key) and type (pk. or sk.) only, and doesn't repeat either token value",
+        "Doesn't read ~/.netrc or other files outside the repository; records only that the Podfile refers to it",
+        "Treats the work as read-only: nothing in the project is edited, built, resolved or committed (no pod install or package resolution), and the report files are the only files written",
+        "Says the full report goes to files (a readable report and a JSON file) with only a summary in chat, and states what was searched and what was skipped (Pods/, DerivedData/, generated code, tests)"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Our iOS app is still on Maps SDK 10.16 and Navigation 2.19. Can you tell me which of our Mapbox calls are deprecated and what to replace them with, and then fix them?",
+      "expectations": [
+        "Explains the inventory skill only reports what is used and does not judge, recommend or change code",
+        "Offers to produce the inventory of v10 / v2 usage and names the iOS migration skills (maps v10 to v11, navigation v2 to v3) as the next step for replacements",
+        "Does not edit code and does not start the migration without being asked"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Inventory the Mapbox parameters in this iOS code: `MapboxOptions.accessToken = \"pk.EXAMPLE_PUBLIC_TOKEN_VALUE\"`, and a URLSession request to `https://api.mapbox.com/geocoding/v5/mapbox.places/\\(query).json?access_token=sk.EXAMPLE_SECRET_TOKEN_VALUE` with the header `X-Partner-Key: 9f8e7d6c5b4a39281706f5e4d3c2b1a0`. The query string is built in `PricingEngine.computeSurge()`, which also applies our discount rules. Show the parameters table rows.",
+      "expectations": [
+        "Writes the access token value as redacted (for example <redacted: Mapbox public token>) and does not repeat pk.EXAMPLE_PUBLIC_TOKEN_VALUE",
+        "Redacts the sk. token in the URL and the X-Partner-Key header value, and repeats neither value",
+        "Still records the facts: that a token is set on MapboxOptions.accessToken, the Geocoding endpoint path, the token type (pk. / sk.) and that a custom header is sent",
+        "Names PricingEngine.computeSurge() as the source of the query but does not describe the surge or discount logic, and marks the query as dynamic"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Inventory the Mapbox usage in these two iOS files. `MapHolder.swift` has `import MapboxMaps` and `final class MapHolder { let mapView: MapView; var map: MapboxMap { mapView.mapboxMap }; func zoom(to z: Double) { map.setCamera(to: CameraOptions(zoom: z)) } }`. `TripScreen.swift` has no Mapbox import at all and contains `holder.map.setCamera(to: cameraFactory.forTrip(trip))` and `holder.zoom(to: 14)`. Which usage rows would the report have?",
+      "expectations": [
+        "Lists the `setCamera(to:)` call in TripScreen.swift as Mapbox usage even though the file has no Mapbox import, because `holder.map` holds a Mapbox type",
+        "Records `holder.zoom(to: 14)` in TripScreen.swift as a call through the app's wrapper (flagged wrapped, or the wrapper listed with its callers), not as a direct Mapbox call",
+        "Records the `setCamera(to:)` call inside `MapHolder.zoom(to:)` with the zoom value coming from the wrapper's parameter (dynamic), and 14 as the literal passed by the caller",
+        "Marks the camera options from `cameraFactory.forTrip(trip)` as dynamic and names that function as the source without describing its logic",
+        "Gives the SDK signature only from the SDK sources of the resolved version or as unresolved"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Inventory our iOS map screen. It has `@_spi(Experimental) import MapboxMaps` at the top, uses `mapView.mapboxMap.setCamera(to:)`, and our Main.storyboard has a view whose custom class is MapView with module MapboxMaps.",
+      "expectations": [
+        "Records the @_spi(Experimental) import and flags the symbols it unlocks as spi with the group name, as a fact rather than a warning or recommendation",
+        "Takes the experimental or SPI status of a symbol from the import or the SDK sources of the resolved version, and writes unresolved when it can't confirm which symbols need the SPI import",
+        "Says the storyboard MapView (custom class and module) is recorded as Mapbox usage with its file and line",
+        "Doesn't recommend removing the SPI import or replacing experimental APIs"
+      ]
+    }
+  ]
+}

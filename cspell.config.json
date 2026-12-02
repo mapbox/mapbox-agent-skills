@@ -208,7 +208,15 @@
     "subviews",
     "teardowns",
     "VANN",
-    "versionless"
+    "versionless",
+    "carplay",
+    "lockfiles",
+    "plists",
+    "podspecs",
+    "swiftinterface",
+    "swiftpm",
+    "xcframework",
+    "xcshareddata"
   ],
   "ignorePaths": ["node_modules", "package-lock.json", ".git"]
 }

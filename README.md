@@ -803,6 +803,30 @@ Answers "what's within a 10 minute walk?" with the area a person can actually re
 
 ---
 
+### 🧳 mapbox-trip-planning
+
+**Plan a trip or itinerary with real travel times: a day in a city, a multi-day road trip or a loop of errands.**
+
+Uses the [Mapbox MCP Server](https://github.com/mapbox/mcp-server)'s tools in the order that avoids rework: find the places, fix the order, split into days, then route and map each day.
+
+**Use when:**
+
+- Planning a day or several days of sightseeing from a hotel
+- Planning a road trip with breaks every few hours
+- Ordering a set of stops, including one at a fixed time
+
+**Key topics:**
+
+- `optimization_tool` for the visiting order (loops and one-way days, the 12-stop limit, fixed-time stops)
+- Splitting stops into days by a travel budget, with leg times from the optimizer
+- Finding breaks near the route line rather than along a straight line
+- `depart_at` for drives on a future date
+- One map per day with numbered stops, and what not to claim (hours, prices, closures)
+
+[View skill →](./skills/mapbox-trip-planning/SKILL.md)
+
+---
+
 ## How Skills Work
 
 ### With Claude Code

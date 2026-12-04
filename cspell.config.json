@@ -158,7 +158,22 @@
     "xxxhdpi",
     "yourapp",
     "yourusername",
-    "zoomend"
+    "zoomend",
+    "Belém",
+    "Chapelle",
+    "Coit",
+    "Cœur",
+    "Geocodes",
+    "Jerónimos",
+    "Lachaise",
+    "Musée",
+    "Orsay",
+    "Panthéon",
+    "République",
+    "Rossio",
+    "Sacré",
+    "Sainte",
+    "Triomphe"
   ],
   "ignorePaths": ["node_modules", "package-lock.json", ".git"]
 }

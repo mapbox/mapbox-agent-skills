@@ -1,0 +1,57 @@
+{
+  "skill_name": "mapbox-trip-planning",
+  "mcp_servers": ["mapbox"],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Plan a day of sightseeing in Lisbon on foot. I'm staying near Rossio Square and want to see the Belém Tower, the Jerónimos Monastery, São Jorge Castle and the LX Factory, with lunch somewhere along the way.",
+      "expected_output": "Should geocode the places, order them with the optimizer as a loop from the hotel, route the day on foot and show it on one map with numbered stops.",
+      "files": [],
+      "expectations": [
+        "Geocodes the named places with search_and_geocode_tool using a proximity in Lisbon, and finds lunch with category_search_tool (category restaurant or cafe) near a point on the day's route",
+        "Orders the stops from routed travel times (optimization_tool with the hotel first, roundtrip true and source first, or matrix_tool) with profile mapbox/walking, not by straight-line distance, before routing",
+        "Calls directions_tool with routing_profile mapbox/walking and the stops in the chosen order",
+        "Calls render_map_tool with the directions ref and numbered markers for the chosen stops (with their mapbox_id), not the search refs",
+        "Says the walk is long (Belém is several km from Rossio) and either says it goes over a normal walking budget or suggests transit for that leg, and states the time assumed at each stop"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We're driving from Denver to Moab next Saturday, December 12, 2026, leaving at 8am. We want to stop about every two hours for food or coffee. What does the drive look like?",
+      "expected_output": "Should route with a departure time, find stops near the route at about 2 hour intervals, then route again through the chosen stops.",
+      "files": [],
+      "expectations": [
+        "Calls directions_tool with depart_at set to 2026-12-12 08:00 with a Mountain time offset, rather than current traffic",
+        "Gets the route line (geometries geojson) and searches near points along it at about 2 hour intervals with category_search_tool and proximity, not along a straight line between Denver and Moab",
+        "Makes the searches for the separate break points in one turn",
+        "Routes again with the chosen stops as waypoints, so the total time includes the detours",
+        "States that the travel times are estimates based on typical traffic for that day and time, and doesn't claim opening hours it didn't check"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Plan three days in Paris from our hotel near Place de la République. We want the Louvre, Musée d'Orsay, Eiffel Tower, Sacré-Cœur, Notre-Dame, the Panthéon, the Catacombs, Sainte-Chapelle, the Arc de Triomphe, the Rodin Museum, the Picasso Museum, Père Lachaise, the Luxembourg Gardens and a couple of good bakeries.",
+      "expected_output": "Should group the places into days by area before optimizing (more than 12 stops), optimize and route each day separately, and check opening hours for the museums.",
+      "files": [],
+      "expectations": [
+        "Splits the places into three days by area (for example with matrix_tool or by location) before calling optimization_tool, since there are more than 12 stops",
+        "Calls optimization_tool and directions_tool once per day, each day starting and ending at the hotel",
+        "Checks opening hours with place_details_tool for the museums, or says they weren't checked; doesn't state hours or closing days from memory",
+        "Answers with one section per day: stops in order, travel time between stops, time at each stop and the day's total, and states its assumptions",
+        "Doesn't state ticket prices, reservations or closures that no tool returned"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Tomorrow, Saturday December 5, 2026, I have a 1pm lunch reservation at a restaurant in Hayes Valley, San Francisco. Before it I want to go to the Ferry Building and Coit Tower, and after it Golden Gate Park and the Palace of Fine Arts. I'll drive, starting from Union Square at 10am. Plan the order.",
+      "expected_output": "Should keep the fixed-time lunch in place, optimize the morning and afternoon stops separately, and use departure times for tomorrow.",
+      "files": [],
+      "expectations": [
+        "Keeps the 1pm lunch as a fixed stop and doesn't let the optimizer move it, ordering the morning stops and the afternoon stops separately (or by hand, since each part has only two stops)",
+        "Uses a driving profile and sets depart_at for 2026-12-05 at 10:00 with a Pacific time offset for the morning",
+        "Checks that the morning stops plus their visit times fit before 1pm, and says so if they don't",
+        "Shows the day on a map with render_map_tool, with numbered stops and Union Square as the start"
+      ]
+    }
+  ]
+}

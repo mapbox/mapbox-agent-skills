@@ -24,6 +24,15 @@ const CONCURRENCY = parseInt(process.env.EVAL_CONCURRENCY || '10', 10);
 // Must leave room for extended thinking on top of the answer itself; at 4096 a
 // thinking-heavy response can spend the entire budget before emitting any text.
 const MAX_TOKENS = parseInt(process.env.EVAL_MAX_TOKENS || '8192', 10);
+// The judge also thinks before it answers. On a long transcript (many tool calls)
+// thinking can use up a small budget and leave no JSON, which scores every
+// expectation 0 as "Could not parse judge output".
+const JUDGE_MAX_TOKENS = parseInt(
+  process.env.EVAL_JUDGE_MAX_TOKENS || '8000',
+  10
+);
+// Upper bound on continuing a turn the API paused (stop_reason "pause_turn").
+const MAX_PAUSE_TURNS = 30;
 // Which content surface(s) to evaluate. 'skill' is SKILL.md + references/*.md;
 // 'agents' is the hand-maintained AGENTS.md copy, which ships to users as a drop-in
 // and can drift from it. Defaults to 'skill' so routine runs stay cheap and their
@@ -147,19 +156,31 @@ async function loadAgentsContent(skillPath) {
  * Run a single eval: send prompt with skill context, then judge the response
  */
 async function runEval(skillName, skillContent, evalItem, surface, mcpServers) {
-  // Step 1: Generate response using skill as system prompt
-  const response = await anthropic.messages.create(
-    {
-      model: MODEL,
-      max_tokens: MAX_TOKENS,
-      system: `You are an expert AI assistant with the following skill knowledge:\n\n${skillContent}`,
-      messages: [{ role: 'user', content: evalItem.prompt }],
-      ...(mcpServers ? { mcp_servers: mcpServers } : {})
-    },
-    mcpServers ? { headers: { 'anthropic-beta': MCP_BETA } } : undefined
-  );
+  // Step 1: Generate response using skill as system prompt.
+  // With MCP servers attached, the API runs tool calls server-side and may stop
+  // with stop_reason "pause_turn" partway through a long run of calls. Send the
+  // paused turn back to let it continue, and judge every turn's blocks together;
+  // otherwise a run with many tool calls is judged on its first slice only.
+  const messages = [{ role: 'user', content: evalItem.prompt }];
+  const allBlocks = [];
+  let response;
+  for (let turn = 0; turn < MAX_PAUSE_TURNS; turn++) {
+    response = await anthropic.messages.create(
+      {
+        model: MODEL,
+        max_tokens: MAX_TOKENS,
+        system: `You are an expert AI assistant with the following skill knowledge:\n\n${skillContent}`,
+        messages,
+        ...(mcpServers ? { mcp_servers: mcpServers } : {})
+      },
+      mcpServers ? { headers: { 'anthropic-beta': MCP_BETA } } : undefined
+    );
+    allBlocks.push(...response.content);
+    if (response.stop_reason !== 'pause_turn') break;
+    messages.push({ role: 'assistant', content: response.content });
+  }
 
-  const assistantResponse = renderBlocks(response.content);
+  const assistantResponse = renderBlocks(allBlocks);
 
   // A response that produced no text is an infrastructure failure, not a skill
   // failure. Extended thinking can consume the whole max_tokens budget, leaving
@@ -207,7 +228,7 @@ Respond in this exact JSON format (no other text):
 
   const judgeResponse = await anthropic.messages.create({
     model: JUDGE_MODEL,
-    max_tokens: 2048,
+    max_tokens: JUDGE_MAX_TOKENS,
     messages: [{ role: 'user', content: judgePrompt }]
   });
 
@@ -229,7 +250,7 @@ Respond in this exact JSON format (no other text):
       })),
       totalScore: 0,
       maxScore: evalItem.expectations.length * 3,
-      summary: 'Judge output parsing failed'
+      summary: `Judge output parsing failed (stop_reason: ${judgeResponse.stop_reason}; raise EVAL_JUDGE_MAX_TOKENS if max_tokens)`
     };
   }
 

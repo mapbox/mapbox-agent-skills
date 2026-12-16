@@ -1,0 +1,80 @@
+name: Publish to ClawHub
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview only (uncheck to publish from main)'
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+concurrency: publish-clawhub
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pack.outputs.version }}
+    steps:
+      - name: Check publish source
+        if: ${{ !inputs.dry_run }}
+        run: |
+          if [[ "$GITHUB_REPOSITORY" != 'mapbox/mapbox-agent-skills' || "$GITHUB_REF" != 'refs/heads/main' ]]; then
+            echo '::error::Publish from mapbox/mapbox-agent-skills on main, or select preview only.'
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Build and validate the Codex plugin
+        run: |
+          npm run build:codex-plugin
+          npm run validate:codex-plugin
+
+      - name: Package the plugin for ClawHub
+        id: pack
+        run: |
+          # ClawHub's prebuilt archive format requires package.json. Stage it outside the checkout.
+          cp -R plugins/mapbox "$RUNNER_TEMP/package"
+          cp LICENSE.md "$RUNNER_TEMP/package/"
+          cd "$RUNNER_TEMP/package"
+          jq '{name: "@mapbox/mapbox", version, description, license, repository}' \
+            .codex-plugin/plugin.json > package.json
+          version=$(jq -er .version package.json)
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mapbox-clawhub
+          path: ${{ runner.temp }}/mapbox-mapbox-*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    uses: openclaw/clawhub/.github/workflows/package-publish.yml@5c829d3b07466c23547ab76e925757cf0dfbff3d
+    with:
+      dry_run: ${{ inputs.dry_run }}
+      package_artifact_name: mapbox-clawhub
+      source_path: plugins/mapbox
+      family: bundle-plugin
+      owner: mapbox
+      name: '@mapbox/mapbox'
+      display_name: Mapbox
+      version: ${{ needs.build.outputs.version }}
+    secrets:
+      clawhub_token: ${{ !inputs.dry_run && secrets.CLAWHUB_TOKEN || '' }}
